@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: libratrack
+  profiles:
+    active: dev
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  web:
+    locale: en
+    locale-resolver: fixed
+
+server:
+  port: 8080
+  servlet:
+    session:
+      persistent: false
+
+app:
+  demo-data: true

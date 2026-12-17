@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create account')}"></head>
+<body>
+<main class="auth">
+    <div th:replace="~{fragments/layout :: side('Join in less than a minute.', 'Create a reader account with your university email to start borrowing.')}"></div>
+    <div class="form">
+        <form class="card" th:action="@{/register}" th:object="${form}" method="post" novalidate>
+            <h2>Create account</h2>
+            <label class="field"><span>Full name</span>
+                <input class="input" th:field="*{fullName}" th:errorclass="invalid" autocomplete="name" placeholder="Aruzhan Bekova">
+                <em th:errors="*{fullName}"></em>
+            </label>
+            <label class="field"><span>Email</span>
+                <input class="input" type="email" th:field="*{email}" th:errorclass="invalid" autocomplete="username" placeholder="student@university.kz">
+                <em th:errors="*{email}"></em>
+            </label>
+            <label class="field"><span>Student ID</span>
+                <input class="input" th:field="*{studentId}" th:errorclass="invalid" placeholder="220103XXX">
+                <em th:errors="*{studentId}"></em>
+            </label>
+            <label class="field"><span>Password</span>
+                <input class="input" type="password" th:field="*{password}" th:errorclass="invalid" autocomplete="new-password" placeholder="At least 8 characters">
+                <em th:errors="*{password}"></em>
+                <em th:errors="*{passwordLengthValid}"></em>
+            </label>
+            <button class="btn block" type="submit">Create account</button>
+            <p class="switch muted">Already registered? <a th:href="@{/login}">Sign in</a></p>
+        </form>
+    </div>
+</main>
+</body>
+</html>

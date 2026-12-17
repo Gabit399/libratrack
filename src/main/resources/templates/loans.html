@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My loans')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar('loans')}"></header>
+<main class="page">
+    <div class="page-head">
+        <div><h1>My loans</h1><span class="muted">Track reservations, due dates and history</span></div>
+    </div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="card flush">
+        <p class="empty" th:if="${loans.isEmpty()}">You have no loans yet. <a th:href="@{/books}">Choose a book in the catalog</a></p>
+        <table th:unless="${loans.isEmpty()}">
+            <thead><tr><th>Book</th><th>Reserved</th><th>Due date</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="loan : ${loans}">
+                <td><strong><a th:href="@{/books/{id}(id=${loan.book.id})}" th:text="${loan.book.title}"></a></strong><small th:text="${loan.book.author}"></small></td>
+                <td th:text="${#temporals.format(loan.reservedAt, 'MMM d, yyyy')}"></td>
+                <td>
+                    <span th:if="${loan.dueDate}" th:text="${#temporals.format(loan.dueDate, 'MMM d, yyyy')}"></span>
+                    <span th:if="${loan.status.name() == 'RESERVED'}" th:text="${'Pick up by ' + #temporals.format(loan.pickUpBy, 'MMM d, yyyy')}"></span>
+                    <span th:if="${loan.status.name() == 'CANCELLED'}">—</span>
+                </td>
+                <td><span class="badge" th:classappend="${#strings.toLowerCase(loan.status)}" th:text="${#strings.capitalize(#strings.toLowerCase(loan.status))}"></span></td>
+                <td>
+                    <form th:if="${loan.status.name() == 'RESERVED'}" th:action="@{/loans/{id}/cancel(id=${loan.id})}" method="post">
+                        <button class="btn ghost small" type="submit">Cancel</button>
+                    </form>
+                    <form th:if="${loan.status.name() == 'BORROWED' and !loan.extended}" th:action="@{/loans/{id}/extend(id=${loan.id})}" method="post">
+                        <button class="btn secondary small" type="submit">Extend</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

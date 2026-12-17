@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${book.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar('catalog')}"></header>
+<main class="page">
+    <p><a th:href="@{/books}">← Back to catalog</a></p>
+    <div class="detail">
+        <div th:replace="~{fragments/layout :: cover(${book})}"></div>
+        <div>
+            <span class="badge" th:classappend="${book.availableCopies > 0 ? 'ok' : 'out'}"
+                  th:text="${book.availableCopies + ' of ' + book.totalCopies + ' copies available'}"></span>
+            <h1 th:text="${book.title}">Title</h1>
+            <p class="muted" th:text="${book.author}">Author</p>
+            <p th:if="${book.description}" th:text="${book.description}">Description</p>
+            <dl class="kv">
+                <dt>ISBN</dt><dd th:text="${book.isbn}"></dd>
+                <dt>Genre</dt><dd th:text="${book.genre?.name ?: '—'}"></dd>
+                <dt>Shelf</dt><dd th:text="${book.shelfLocation ?: '—'}"></dd>
+                <dt>Loan period</dt><dd th:text="${T(kz.libratrack.service.LoanService).LOAN_DAYS + ' days'}"></dd>
+            </dl>
+            <div class="actions" sec:authorize="hasRole('READER')">
+                <a class="btn secondary" th:if="${alreadyTaken}" th:href="@{/loans}">You already have this book: open My loans</a>
+                <button class="btn" id="reserve" type="button" th:unless="${alreadyTaken}" th:disabled="${book.availableCopies == 0}"
+                        th:text="${book.availableCopies == 0 ? 'No copies available' : 'Reserve this book'}">Reserve this book</button>
+            </div>
+            <div class="actions" sec:authorize="hasRole('LIBRARIAN')">
+                <a class="btn" th:href="@{/admin/books/{id}/edit(id=${book.id})}">Edit book</a>
+            </div>
+        </div>
+    </div>
+</main>
+<dialog id="confirm" aria-labelledby="confirm-title" th:data-book="${book.id}" th:data-api="@{/api/loans}" th:data-next="@{/loans}">
+    <h2 id="confirm-title">Confirm reservation</h2>
+    <p><strong th:text="${book.title}">Title</strong></p>
+    <dl class="kv">
+        <dt>Pick up</dt><dd th:text="${'within ' + T(kz.libratrack.entity.Loan).PICK_UP_DAYS + ' days'}"></dd>
+        <dt>Loan period</dt><dd th:text="${T(kz.libratrack.service.LoanService).LOAN_DAYS + ' days from pick-up'}"></dd>
+        <dt>Location</dt><dd th:text="${book.shelfLocation ?: '—'}"></dd>
+    </dl>
+    <div class="alert error" id="reserve-error" role="alert" hidden></div>
+    <div class="actions end">
+        <button class="btn ghost" id="cancel" type="button">Cancel</button>
+        <button class="btn" id="submit" type="button">Confirm</button>
+    </div>
+</dialog>
+<script th:src="@{/js/reserve.js}" defer></script>
+</body>
+</html>

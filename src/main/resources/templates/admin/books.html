@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Books')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar('books')}"></header>
+<main class="page">
+    <div class="page-head">
+        <div><h1>Books</h1><span class="muted">Edit the collection and the number of copies</span></div>
+        <a class="btn" th:href="@{/admin/books/new}">+ Add book</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <form class="filters" th:action="@{/admin/books}" method="get">
+        <input class="input" type="search" name="q" th:value="${q}" aria-label="Search" placeholder="Search by title, author or ISBN…">
+        <button class="btn secondary" type="submit">Search</button>
+    </form>
+    <div class="card flush">
+        <p class="empty" th:if="${books.isEmpty()}">No books found.</p>
+        <table th:unless="${books.isEmpty()}">
+            <thead><tr><th>Book</th><th>ISBN</th><th>Genre</th><th>Available</th><th>Action</th></tr></thead>
+            <tbody>
+            <tr th:each="book : ${books}">
+                <td><strong th:text="${book.title}"></strong><small th:text="${book.author}"></small></td>
+                <td th:text="${book.isbn}"></td>
+                <td th:text="${book.genre?.name}"></td>
+                <td th:text="${book.availableCopies + ' of ' + book.totalCopies}"></td>
+                <td>
+                    <div class="actions">
+                        <a class="btn secondary small" th:href="@{/admin/books/{id}/edit(id=${book.id})}">Edit</a>
+                        <form th:action="@{/admin/books/{id}/delete(id=${book.id})}" method="post"
+                              onsubmit="return confirm('Delete this book?')">
+                            <button class="btn danger small" type="submit">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

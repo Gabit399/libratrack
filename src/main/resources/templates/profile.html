@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profile')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar('profile')}"></header>
+<main class="page narrow">
+    <div class="page-head">
+        <div><h1>Profile</h1><span class="muted">Manage your personal information</span></div>
+    </div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <form class="card" th:action="@{/profile}" th:object="${form}" method="post" novalidate>
+        <div class="person">
+            <div class="avatar large" th:text="${#strings.toUpperCase(#strings.substring(currentUser.fullName, 0, 1))}">A</div>
+            <div>
+                <strong th:text="${currentUser.fullName}"></strong><br>
+                <small class="muted" th:text="${#strings.capitalize(#strings.toLowerCase(currentUser.role)) + ' · since ' + #temporals.format(currentUser.createdAt, 'MMM yyyy')}"></small>
+            </div>
+        </div>
+        <label class="field"><span>Full name</span>
+            <input class="input" th:field="*{fullName}" th:errorclass="invalid" autocomplete="name">
+            <em th:errors="*{fullName}"></em>
+        </label>
+        <label class="field"><span>Email</span>
+            <input class="input" type="email" th:value="${currentUser.email}" disabled>
+        </label>
+        <label class="field"><span>Student ID</span>
+            <input class="input" th:field="*{studentId}" th:errorclass="invalid">
+            <em th:errors="*{studentId}"></em>
+        </label>
+        <button class="btn" type="submit">Save changes</button>
+    </form>
+</main>
+</body>
+</html>

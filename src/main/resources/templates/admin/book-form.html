@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${bookId == null ? 'Add book' : 'Edit book'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar(${bookId == null ? 'add' : 'books'})}"></header>
+<main class="page narrow">
+    <p><a th:href="@{/admin/books}">← Back to books</a></p>
+    <div class="page-head"><h1 th:text="${bookId == null ? 'Add a new book' : 'Edit book'}">Add a new book</h1></div>
+    <form class="card" th:action="${bookId == null} ? @{/admin/books} : @{/admin/books/{id}(id=${bookId})}"
+          th:object="${form}" method="post" novalidate>
+        <div class="alert error" role="alert" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></div>
+        <label class="field"><span>Title *</span>
+            <input class="input" th:field="*{title}" th:errorclass="invalid" placeholder="e.g. Spring in Action">
+            <em th:errors="*{title}"></em>
+        </label>
+        <label class="field"><span>Author *</span>
+            <input class="input" th:field="*{author}" th:errorclass="invalid" placeholder="e.g. Craig Walls">
+            <em th:errors="*{author}"></em>
+        </label>
+        <div class="row">
+            <label class="field"><span>ISBN *</span>
+                <input class="input" th:field="*{isbn}" th:errorclass="invalid" placeholder="978-…">
+                <em th:errors="*{isbn}"></em>
+            </label>
+            <label class="field"><span>Copies *</span>
+                <input class="input" type="number" min="0" th:field="*{totalCopies}" th:errorclass="invalid">
+                <em th:errors="*{totalCopies}"></em>
+            </label>
+        </div>
+        <div class="row">
+            <label class="field"><span>Genre *</span>
+                <select class="input" th:field="*{genreId}" th:errorclass="invalid">
+                    <option value="">Choose a genre</option>
+                    <option th:each="genre : ${genres}" th:value="${genre.id}" th:text="${genre.name}"></option>
+                </select>
+                <em th:errors="*{genreId}"></em>
+            </label>
+            <label class="field"><span>Shelf</span>
+                <input class="input" th:field="*{shelfLocation}" th:errorclass="invalid" placeholder="Hall B · Shelf 14">
+                <em th:errors="*{shelfLocation}"></em>
+            </label>
+        </div>
+        <label class="field"><span>Cover image URL</span>
+            <input class="input" type="url" th:field="*{coverUrl}" th:errorclass="invalid" placeholder="https://…">
+            <em th:errors="*{coverUrl}"></em>
+        </label>
+        <label class="field"><span>Description</span>
+            <textarea class="input" rows="4" th:field="*{description}" th:errorclass="invalid" placeholder="Short summary"></textarea>
+            <em th:errors="*{description}"></em>
+        </label>
+        <div class="actions end">
+            <a class="btn ghost" th:href="@{/admin/books}">Cancel</a>
+            <button class="btn" type="submit">Save book</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

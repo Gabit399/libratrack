@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <title th:text="${title} + ' · LibraTrack'">LibraTrack</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:fragment="topbar(active)" class="topbar">
+    <a class="logo" th:href="@{/}">Libra<b>Track</b></a>
+    <nav sec:authorize="hasRole('READER')">
+        <a th:href="@{/books}" th:classappend="${active == 'catalog'} ? 'on'">Catalog</a>
+        <a th:href="@{/loans}" th:classappend="${active == 'loans'} ? 'on'">My loans</a>
+        <a th:href="@{/profile}" th:classappend="${active == 'profile'} ? 'on'">Profile</a>
+    </nav>
+    <nav sec:authorize="hasRole('LIBRARIAN')">
+        <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'on'">Dashboard</a>
+        <a th:href="@{/admin/books}" th:classappend="${active == 'books'} ? 'on'">Books</a>
+        <a th:href="@{/admin/books/new}" th:classappend="${active == 'add'} ? 'on'">Add book</a>
+        <a th:href="@{/books}" th:classappend="${active == 'catalog'} ? 'on'">Catalog</a>
+    </nav>
+    <form th:action="@{/logout}" method="post">
+        <button class="btn ghost small" type="submit">Log out</button>
+    </form>
+    <a class="avatar" th:href="@{/profile}" th:title="${currentUser.fullName}"
+       th:text="${#strings.toUpperCase(#strings.substring(currentUser.fullName, 0, 1))}">A</a>
+</header>
+
+<th:block th:fragment="alerts">
+    <div class="alert success" role="status" th:if="${success}" th:text="${success}"></div>
+    <div class="alert error" role="alert" th:if="${error}" th:text="${error}"></div>
+</th:block>
+
+<div th:fragment="cover(book)" class="cover" th:classappend="${'c' + (book.id % 8)}">
+    <img th:if="${book.coverUrl}" th:src="${book.coverUrl}" th:alt="${book.title}">
+    <span th:unless="${book.coverUrl}" th:text="${book.title}">Title</span>
+</div>
+
+<div th:fragment="side(title, text)" class="side">
+    <div class="logo">Libra<b>Track</b></div>
+    <div>
+        <h1 th:text="${title}">Title</h1>
+        <p th:text="${text}">Text</p>
+    </div>
+    <small>© 2026 LibraTrack · Final Exam Project</small>
+</div>
+
+</body>
+</html>

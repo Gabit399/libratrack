@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar('dashboard')}"></header>
+<main class="page">
+    <div class="page-head">
+        <div><h1>Librarian dashboard</h1><span class="muted">Overview of books and loans</span></div>
+        <a class="btn" th:href="@{/admin/books/new}">+ Add book</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="stats">
+        <div class="card"><strong th:text="${stats.books}">0</strong><span>Books in catalog</span></div>
+        <div class="card"><strong th:text="${stats.activeLoans}">0</strong><span>Active loans</span></div>
+        <div class="card"><strong class="late" th:text="${stats.overdueLoans}">0</strong><span>Overdue</span></div>
+        <div class="card"><strong th:text="${stats.readers}">0</strong><span>Registered readers</span></div>
+    </div>
+    <section class="card flush">
+        <h2>Pending reservations</h2>
+        <p class="empty" th:if="${reservations.isEmpty()}">No reservations are waiting.</p>
+        <table th:unless="${reservations.isEmpty()}">
+            <thead><tr><th>Reader</th><th>Book</th><th>Requested</th><th>Pick up by</th><th>Action</th></tr></thead>
+            <tbody>
+            <tr th:each="loan : ${reservations}">
+                <td><span th:text="${loan.user.fullName}"></span><small th:text="${loan.user.studentId}"></small></td>
+                <td><span th:text="${loan.book.title}"></span><small th:text="${loan.book.shelfLocation}"></small></td>
+                <td th:text="${#temporals.format(loan.reservedAt, 'MMM d, yyyy')}"></td>
+                <td th:text="${#temporals.format(loan.pickUpBy, 'MMM d, yyyy')}"></td>
+                <td>
+                    <form th:action="@{/admin/loans/{id}/issue(id=${loan.id})}" method="post">
+                        <button class="btn small" type="submit">Issue</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <section class="card flush">
+        <h2>Books on loan</h2>
+        <p class="empty" th:if="${loans.isEmpty()}">All books are in the library.</p>
+        <table th:unless="${loans.isEmpty()}">
+            <thead><tr><th>Reader</th><th>Book</th><th>Due date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+            <tr th:each="loan : ${loans}">
+                <td><span th:text="${loan.user.fullName}"></span><small th:text="${loan.user.studentId}"></small></td>
+                <td th:text="${loan.book.title}"></td>
+                <td th:text="${#temporals.format(loan.dueDate, 'MMM d, yyyy')}"></td>
+                <td><span class="badge" th:classappend="${#strings.toLowerCase(loan.status)}" th:text="${#strings.capitalize(#strings.toLowerCase(loan.status))}"></span></td>
+                <td>
+                    <form th:action="@{/admin/loans/{id}/return(id=${loan.id})}" method="post">
+                        <button class="btn secondary small" type="submit">Return</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

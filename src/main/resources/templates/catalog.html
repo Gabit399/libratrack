@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Catalog')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar('catalog')}"></header>
+<main class="page">
+    <div class="page-head">
+        <div><h1>Catalog</h1><span class="muted" id="count" th:text="${'Books found: ' + books.size()}">Books found: 0</span></div>
+    </div>
+    <form class="filters" id="filters" th:action="@{/books}" method="get">
+        <input class="input" type="search" name="q" th:value="${q}" aria-label="Search" placeholder="Search by title, author or ISBN…">
+        <select class="input" name="genre" aria-label="Genre">
+            <option value="">All genres</option>
+            <option th:each="item : ${genres}" th:value="${item.id}" th:text="${item.name}" th:selected="${item.id == genre}"></option>
+        </select>
+        <select class="input" name="available" aria-label="Availability">
+            <option value="false">All books</option>
+            <option value="true" th:selected="${available}">Available only</option>
+        </select>
+        <noscript><button class="btn" type="submit">Search</button></noscript>
+    </form>
+    <div class="grid" id="books" th:data-url="@{/books/}" th:data-api="@{/api/books}">
+        <a class="book" th:each="book : ${books}" th:href="@{/books/{id}(id=${book.id})}">
+            <div th:replace="~{fragments/layout :: cover(${book})}"></div>
+            <div class="meta">
+                <strong th:text="${book.title}">Title</strong>
+                <small th:text="${book.author}">Author</small>
+                <span class="badge" th:classappend="${book.availableCopies == 0 ? 'out' : (book.availableCopies == 1 ? 'warn' : 'ok')}"
+                      th:text="${book.availableCopies == 0 ? 'Not available' : book.availableCopies + ' available'}"></span>
+            </div>
+        </a>
+    </div>
+    <p class="muted" id="empty" th:hidden="${!books.isEmpty()}">No books match your search. Try another title or clear the filters.</p>
+</main>
+<script th:src="@{/js/catalog.js}" defer></script>
+</body>
+</html>
