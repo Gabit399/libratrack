@@ -66,7 +66,7 @@ public class DataInitializer implements CommandLineRunner {
                 "A brief history of humankind from the Stone Age to the present day.");
 
         user("Librarian", "librarian@libratrack.kz", null, Role.LIBRARIAN);
-        User reader = user("Aruzhan Bekova", "reader@libratrack.kz", "220103045", Role.READER);
+        User reader = user("Mukan Gabit", "reader@libratrack.kz", "39925", Role.READER);
         User second = user("Daniyar Seitkali", "daniyar@libratrack.kz", "220103112", Role.READER);
 
         LocalDateTime now = LocalDateTime.now(clock);
